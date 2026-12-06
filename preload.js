@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('terminalAPI', {
   getFilePath: (file) => webUtils.getPathForFile(file),
   getHomedir: () => ipcRenderer.invoke('get-homedir'),
+  openExternal: (url) => ipcRenderer.send('open-external', url),
   createTerminal: (opts) => ipcRenderer.invoke('create-terminal', opts),
   sendInput: (id, data) => ipcRenderer.send('terminal-input', { id, data }),
   resize: (id, cols, rows) => ipcRenderer.send('terminal-resize', { id, cols, rows }),

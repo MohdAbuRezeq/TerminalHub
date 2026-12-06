@@ -306,13 +306,20 @@ async function createPane(container, cwd) {
     // arrow-key presses. This is xterm's default, pinned here so a future
     // library default change can't silently remove the behavior.
     altClickMovesCursor: true,
+    // Links with a hidden address (OSC 8, which Claude Code prints) go to
+    // Chrome through the main process. xterm's default handler shows a
+    // confirm dialog and then opens a blank Electron window, which the main
+    // process blocks, so nothing would open.
+    linkHandler: { activate: (event, uri) => window.terminalAPI.openExternal(uri) },
     theme: termTheme,
   });
 
   const fitAddon = new FitAddon();
   const searchAddon = new SearchAddon();
   term.loadAddon(fitAddon);
-  term.loadAddon(new WebLinksAddon());
+  // Hand the address to the main process, which opens it in Chrome. The
+  // add-on's own handler opens a blank Electron window first.
+  term.loadAddon(new WebLinksAddon((event, uri) => window.terminalAPI.openExternal(uri)));
   term.loadAddon(searchAddon);
 
   term.open(paneEl);

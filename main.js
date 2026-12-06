@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Menu, dialog, Notification, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, dialog, Notification, screen, shell } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -95,6 +95,21 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
   const win = mainWindow;
+
+  // Nothing may open a second Electron window or navigate this one away.
+  // Web links clicked in a terminal reach Chrome through the
+  // 'open-external' handler below (the renderer passes the address itself,
+  // because the xterm link add-on would open a blank window first).
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    openInChrome(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    if (url !== win.webContents.getURL()) {
+      event.preventDefault();
+      openInChrome(url);
+    }
+  });
 
   // In full screen macOS hides the traffic lights, so the renderer stops
   // reserving space for them.
@@ -354,6 +369,16 @@ app.on('activate', () => {
 });
 
 ipcMain.handle('get-homedir', () => os.homedir());
+
+// Open a web address in Chrome; fall back to the default browser if Chrome
+// cannot be started. Only http(s) is passed on, anything else is dropped.
+function openInChrome(url) {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
+  execFile('/usr/bin/open', ['-a', 'Google Chrome', url], (err) => {
+    if (err) shell.openExternal(url);
+  });
+}
+ipcMain.on('open-external', (event, url) => openInChrome(url));
 
 ipcMain.handle('pick-folder', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
