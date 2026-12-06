@@ -288,6 +288,29 @@ function createWindow() {
           accelerator: 'CmdOrCtrl+-',
           click: () => mainWindow.webContents.send('zoom-out'),
         },
+        // "Cmd and =" only exists as one key press on a US keyboard. On a
+        // German one, = is Shift+0 and the + key is a key of its own, so
+        // Zoom In never fired there. These hidden twins make the real + key
+        // and the number pad work too; on macOS the shortcuts of hidden
+        // items still work.
+        {
+          label: 'Zoom In (plus key)',
+          accelerator: 'CmdOrCtrl+Plus',
+          visible: false,
+          click: () => mainWindow.webContents.send('zoom-in'),
+        },
+        {
+          label: 'Zoom In (number pad)',
+          accelerator: 'CmdOrCtrl+numadd',
+          visible: false,
+          click: () => mainWindow.webContents.send('zoom-in'),
+        },
+        {
+          label: 'Zoom Out (number pad)',
+          accelerator: 'CmdOrCtrl+numsub',
+          visible: false,
+          click: () => mainWindow.webContents.send('zoom-out'),
+        },
         {
           label: 'Reset Zoom',
           accelerator: 'CmdOrCtrl+0',

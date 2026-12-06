@@ -1566,6 +1566,27 @@ window.terminalAPI.onZoomIn(() => setFontSize(fontSize + 1));
 window.terminalAPI.onZoomOut(() => setFontSize(fontSize - 1));
 window.terminalAPI.onZoomReset(() => setFontSize(TERM_SIZE.fallback));
 
+// Pinch on the trackpad zooms the terminal text, like the shortcuts above.
+// The browser reports a pinch as wheel events with the Control key marked as
+// held (holding Control and scrolling a mouse wheel arrives the same way, and
+// zooms too). The movement comes in many small pieces, so it is added up and
+// every PINCH_STEP of it changes the size by one pixel.
+const PINCH_STEP = 10;
+let pinchTravel = 0;
+let pinchIdle = null;
+document.addEventListener('wheel', (e) => {
+  if (!e.ctrlKey) return;
+  // Not the terminal's business: without this the pane would also scroll.
+  e.preventDefault();
+  e.stopPropagation();
+  pinchTravel += e.deltaY;
+  while (pinchTravel <= -PINCH_STEP) { setFontSize(fontSize + 1); pinchTravel += PINCH_STEP; }
+  while (pinchTravel >= PINCH_STEP) { setFontSize(fontSize - 1); pinchTravel -= PINCH_STEP; }
+  // A new pinch starts from zero, not from the leftover of the last one.
+  clearTimeout(pinchIdle);
+  pinchIdle = setTimeout(() => { pinchTravel = 0; }, 250);
+}, { passive: false, capture: true });
+
 // ──────────────────────────────────────
 // New terminal picker (Blank + snippets)
 // ──────────────────────────────────────
