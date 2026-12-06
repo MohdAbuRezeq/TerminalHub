@@ -14,7 +14,7 @@ const { cleanCopiedText } = require('../lib/copy-text');
 const { pickAdjacentDivider } = require('../lib/divider');
 const { computeDeleteSequence, computeBlockDeleteSequence, computeClickMoveSequence, lineRunBounds, blockRunBounds } = require('../lib/line-edit');
 const { isShellProcess, folderName, shortPath, tabSubtitle, moveItem } = require('../lib/tabs');
-const { rtlRows } = require('../lib/rtl');
+const { rtlRows, promptLineText } = require('../lib/rtl');
 
 // ──────────────────────────────────────
 // Tiny DOM builder — user data flows through textContent, not innerHTML,
@@ -374,14 +374,15 @@ async function createPane(container, cwd) {
     // entirely while nothing on screen is right-to-left.
     if (!rowsEl.querySelector('.has-rtl') && !rowsEl.querySelector('.rtl-row')) return;
     // On the line you type on, Claude Code shows a dimmed suggestion for your
-    // next message. That is not text you wrote, so it must not flip the line:
-    // only the undimmed text of a prompt line counts.
+    // next message. That is not text you wrote, so once you have typed
+    // something only the undimmed text counts. While the line is still empty
+    // the suggestion sets the direction (promptLineText in lib/rtl.js).
     const texts = Array.from(rows, (row) => {
       const text = row.textContent;
       if (!text.trimStart().startsWith('\u276F')) return text;
       let typed = '';
       for (const span of row.children) if (!span.classList.contains('xterm-dim')) typed += span.textContent;
-      return typed;
+      return promptLineText(typed, text);
     });
     const rtl = rtlRows(texts);
     for (let y = 0; y < rows.length; y++) rows[y].classList.toggle('rtl-row', rtl[y]);

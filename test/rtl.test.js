@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { rtlRows } = require('../lib/rtl');
+const { rtlRows, promptLineText } = require('../lib/rtl');
 
 test('an Arabic paragraph is right to left on every row, even rows that start in English', () => {
   const rows = [
@@ -59,4 +59,23 @@ test('an English paragraph with one Arabic word stays left to right', () => {
 test('status lines and empty input are left alone', () => {
   assert.deepEqual(rtlRows(['✻ Sautéed for 10s · done 1:30 PM', '', '']), [false, false, false]);
   assert.deepEqual(rtlRows([]), []);
+});
+
+test('an Arabic suggestion on an empty prompt line makes the line right to left', () => {
+  const full = '\u276F ثبّت حل الـ packaging هلأ';
+  assert.equal(promptLineText('\u276F ', full), full);
+  assert.deepEqual(rtlRows(['────', promptLineText('\u276F ', full), '────']), [false, true, false]);
+});
+
+test('what you typed decides the prompt line, not the suggestion', () => {
+  // English typed in front of leftover dimmed Arabic stays left to right.
+  const typed = '\u276F fix the build';
+  assert.equal(promptLineText(typed, typed + ' ثبّت حل الـ packaging هلأ'), typed);
+  assert.deepEqual(rtlRows([promptLineText(typed, typed + ' ثبّت حل')]), [false]);
+});
+
+test('an English suggestion or an empty prompt line stays left to right', () => {
+  const full = '\u276F Try "edit renderer.js"';
+  assert.deepEqual(rtlRows([promptLineText('\u276F ', full)]), [false]);
+  assert.deepEqual(rtlRows([promptLineText('\u276F ', '\u276F ')]), [false]);
 });
