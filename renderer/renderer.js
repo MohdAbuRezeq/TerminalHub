@@ -14,6 +14,7 @@ const { cleanCopiedText } = require('../lib/copy-text');
 const { pickAdjacentDivider } = require('../lib/divider');
 const { computeDeleteSequence, computeBlockDeleteSequence, computeClickMoveSequence, lineRunBounds, blockRunBounds } = require('../lib/line-edit');
 const { isShellProcess, folderName, shortPath, tabSubtitle, moveItem } = require('../lib/tabs');
+const { rtlRows } = require('../lib/rtl');
 
 // ──────────────────────────────────────
 // Tiny DOM builder — user data flows through textContent, not innerHTML,
@@ -360,6 +361,22 @@ async function createPane(container, cwd) {
     for (let y = start; y <= end && y < rows.length; y++) {
       rows[y].classList.toggle('has-rtl', RTL_TEXT.test(rows[y].textContent));
     }
+    // Reading direction is decided per paragraph, not per row (lib/rtl.js), so
+    // it needs the whole screen, not just the rows that changed. Skipped
+    // entirely while nothing on screen is right-to-left.
+    if (!rowsEl.querySelector('.has-rtl') && !rowsEl.querySelector('.rtl-row')) return;
+    // On the line you type on, Claude Code shows a dimmed suggestion for your
+    // next message. That is not text you wrote, so it must not flip the line:
+    // only the undimmed text of a prompt line counts.
+    const texts = Array.from(rows, (row) => {
+      const text = row.textContent;
+      if (!text.trimStart().startsWith('\u276F')) return text;
+      let typed = '';
+      for (const span of row.children) if (!span.classList.contains('xterm-dim')) typed += span.textContent;
+      return typed;
+    });
+    const rtl = rtlRows(texts);
+    for (let y = 0; y < rows.length; y++) rows[y].classList.toggle('rtl-row', rtl[y]);
   });
 
   term.onData((data) => window.terminalAPI.sendInput(ptyId, data));

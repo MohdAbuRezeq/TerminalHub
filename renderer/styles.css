@@ -712,6 +712,27 @@ body.fullscreen #sidebar-expand {
   display: inline !important;
 }
 
+/* Rows of a paragraph that is mostly Arabic or Hebrew (decided per paragraph
+   in lib/rtl.js, class set in renderer.js) are laid out right to left as a
+   whole: they start at the right edge, and English words, numbers and the
+   full stop inside them land where an Arabic reader expects them. A wrapped
+   row that happens to hold only an English word follows its paragraph. */
+.xterm .xterm-rows > div.rtl-row {
+  direction: rtl;
+}
+
+.xterm .xterm-rows > div.rtl-row span {
+  display: inline !important;
+}
+
+/* The bar cursor is drawn on the left edge of its cell, which is where the
+   next letter goes in left-to-right text. In a right-to-left row the next
+   letter goes on the other side, so the bar moves to the cell's right edge.
+   Without this it sits one cell away from the text. */
+.xterm .xterm-rows > div.rtl-row .xterm-cursor.xterm-cursor-bar {
+  box-shadow: -1px 0 0 var(--accent) inset;
+}
+
 /* Rows are exactly one line tall and xterm clips them, which cuts the dots
    off letters that hang low (Arabic ي, some accents). Let a few pixels
    show past the row instead. */
