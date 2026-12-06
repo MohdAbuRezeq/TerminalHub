@@ -89,10 +89,11 @@ function loadFontChoice(kind) {
 
 const fontChoice = { terminal: loadFontChoice('terminal'), ui: loadFontChoice('ui') };
 
-// Arabic letters for the terminal come from a bundled monospace font (see
-// the @font-face in styles.css). It goes just before the generic fallback,
-// so the chosen font still draws everything it can.
-const ARABIC_MONO = "'Cascadia Mono Arabic'";
+// Arabic letters for the terminal come from bundled monospace fonts (see
+// the @font-face rules in styles.css): Kawkab Mono first, Cascadia Mono for
+// any letter Kawkab lacks. They go just before the generic fallback, so the
+// chosen font still draws everything it can.
+const ARABIC_MONO = "'Kawkab Mono Arabic', 'Cascadia Mono Arabic'";
 
 // Hebrew, Arabic and their presentation forms.
 const RTL_TEXT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;

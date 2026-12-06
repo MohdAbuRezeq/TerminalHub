@@ -16,9 +16,10 @@ TerminalHub is released under the [MIT License](LICENSE). It builds on the work 
 | Font | Use | License |
 |---|---|---|
 | [Figtree](https://github.com/erikdkennedy/figtree) by Erik Kennedy | Default interface font | SIL Open Font License 1.1 |
-| [Cascadia Mono](https://github.com/microsoft/cascadia-code) by Microsoft, Arabic subset | Arabic letters in the terminal | SIL Open Font License 1.1 |
+| [Kawkab Mono](https://github.com/aiaf/kawkab-mono) by Abdullah Arif | Arabic letters in the terminal | SIL Open Font License 1.1 |
+| [Cascadia Mono](https://github.com/microsoft/cascadia-code) by Microsoft, Arabic subset | Arabic letters Kawkab Mono does not have | SIL Open Font License 1.1 |
 
-Both fonts are packaged by [Fontsource](https://fontsource.org). The SIL Open Font License allows the fonts to be used, bundled and redistributed with software, as long as they are not sold on their own. The full license text is at https://openfontlicense.org.
+Figtree and Cascadia Mono are packaged by [Fontsource](https://fontsource.org). Kawkab Mono's files and its license text are in `assets/fonts/kawkab-mono`. The SIL Open Font License allows the fonts to be used, bundled and redistributed with software, as long as they are not sold on their own. The full license text is at https://openfontlicense.org.
 
 ## Used to build the app
 

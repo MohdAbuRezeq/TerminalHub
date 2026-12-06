@@ -24,7 +24,35 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Cascadia Mono, Arabic letters only (SIL Open Font License). None of the
+/* Kawkab Mono, the Arabic letters of the terminal (SIL Open Font License,
+   files in assets/fonts/kawkab-mono). It was drawn as an Arabic font for
+   code, so its letters keep their natural shapes on the terminal grid.
+   size-adjust: its letters are taller than the terminal's line, and at full
+   size two lines of Arabic run into each other. At 88% each line has room,
+   and nothing else in the terminal changes size. Only regular and bold
+   exist, so italic Arabic is slanted by the browser. */
+@font-face {
+  font-family: 'Kawkab Mono Arabic';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  size-adjust: 88%;
+  src: url('../assets/fonts/kawkab-mono/KawkabMono-Regular.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: 'Kawkab Mono Arabic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  size-adjust: 88%;
+  src: url('../assets/fonts/kawkab-mono/KawkabMono-Bold.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+/* Cascadia Mono, Arabic letters only (SIL Open Font License). It stands in
+   for any Arabic letter Kawkab Mono does not have. None of the
    terminal fonts on a Mac have Arabic, so the system falls back to a font
    whose letters vary in width; forced onto the terminal grid they come out
    stretched apart. These are monospace, so they fit the grid as drawn. */
